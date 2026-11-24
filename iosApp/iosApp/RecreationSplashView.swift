@@ -40,7 +40,7 @@ struct RecreationSplashView: View {
         .accessibilityHidden(true)
         .task { await playSequence() }
         .onAppear { updateScene(scenePhase) }
-        .onChange(of: scenePhase) { _, phase in updateScene(phase) }
+        .onChange(of: scenePhase) { phase in updateScene(phase) }
     }
 
     private func updateScene(_ phase: ScenePhase) {
