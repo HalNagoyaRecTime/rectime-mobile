@@ -98,8 +98,13 @@ private fun AuthLoginScreen(
     val horizontalPadding = with(density) { AppTheme.layout.screenHorizontalPadding.roundToPx() }
     BoxWithConstraints(Modifier.fillMaxSize().background(AppTheme.colors.commonBackground)) {
         val viewportHeight = with(density) { maxHeight.roundToPx() }
-        // ロゴの大きさは保ち、静止画面ではタイトルを実際のロゴ幅に近づける。
-        val iconSize = minOf(220.dp, maxWidth * 0.57f)
+        val compactViewport = maxHeight < 700.dp
+        // 短い画面ではロゴを少し小さくし、静止画面ではタイトルをロゴ幅に近づける。
+        val iconSize = if (compactViewport) {
+            minOf(200.dp, maxWidth * 0.54f, maxHeight * 0.30f)
+        } else {
+            minOf(220.dp, maxWidth * 0.57f)
+        }
         val titleSize = minOf(24f, maxWidth.value / 16f).sp
         Layout(
             modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
@@ -114,11 +119,14 @@ private fun AuthLoginScreen(
             val logo = measurables[0].measure(childConstraints)
             val signIn = measurables[1].measure(childConstraints.copy(maxWidth = min(contentWidth, 360.dp.roundToPx())))
             val footer = measurables[2].measure(childConstraints)
-            val gap = 24.dp.roundToPx()
-            val top = topInset + 16.dp.roundToPx()
+            val gap = (if (compactViewport) 16.dp else 24.dp).roundToPx()
+            val top = topInset + (if (compactViewport) 12.dp else 16.dp).roundToPx()
             // エラーの高さに関係なくロゴ・ボタンの位置を保つ。
-            val preferredLogoY = (viewportHeight * 0.36f).toInt() - iconSize.roundToPx() / 2 + 24.dp.roundToPx()
-            val logoY = max(top, preferredLogoY)
+            val preferredLogoY = (viewportHeight * (if (compactViewport) 0.30f else 0.36f)).toInt() -
+                iconSize.roundToPx() / 2 + (if (compactViewport) 16.dp else 24.dp).roundToPx()
+            // 画面に収まる場合はロゴを上へ寄せ、不要なスクロール領域を作らない。
+            val latestLogoY = viewportHeight - logo.height - gap - signIn.height - gap - footer.height
+            val logoY = max(top, min(preferredLogoY, latestLogoY))
             val signInY = logoY + logo.height + gap
             // 長いエラーは下方向へ伸ばし、画面に収まらない場合は画面全体をスクロールする。
             val height = max(viewportHeight, signInY + signIn.height + gap + footer.height)
