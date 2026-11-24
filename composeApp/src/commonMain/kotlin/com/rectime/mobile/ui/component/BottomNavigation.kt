@@ -82,9 +82,10 @@ private const val CompactScale = 0.80f
 private val NavigationLayoutConfig = BottomNavigationLayoutConfig()
 private val BarOuterMarginHorizontal = 16.dp
 private val BarOuterMarginTop = 12.dp
+private val BarBottomGap = 12.dp
 private val BarShadowElevation = 6.dp
 
-internal val LocalBottomNavigationBottomMargin = staticCompositionLocalOf { 12.dp }
+internal val LocalBottomNavigationBottomMargin = staticCompositionLocalOf { BarBottomGap }
 internal val LocalBottomNavigationSafeAreaOverlap = staticCompositionLocalOf { 0.dp }
 
 // 画面下端からボトムナビゲーション上端（外側余白を含む）までの高さ。計測前は0。
@@ -181,6 +182,11 @@ fun BottomNavigationBar(
     }
     val navigationBarInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val safeAreaOverlap = minOf(LocalBottomNavigationSafeAreaOverlap.current, navigationBarInset / 2)
+    // Homeボタン付き端末のように下部Insetが0でも、画面下端に最低限の余白を残す。
+    val bottomGap = maxOf(
+        LocalBottomNavigationBottomMargin.current * scale,
+        (BarBottomGap - navigationBarInset + safeAreaOverlap).coerceAtLeast(0.dp),
+    )
 
     Box(
         modifier = modifier
@@ -198,7 +204,7 @@ fun BottomNavigationBar(
                     start = outerMarginHorizontal,
                     top = BarOuterMarginTop * scale,
                     end = outerMarginHorizontal,
-                    bottom = LocalBottomNavigationBottomMargin.current * scale,
+                    bottom = bottomGap,
                 )
                 .widthIn(max = NavigationLayoutConfig.maxBarWidth.dp)
                 .fillMaxWidth()
